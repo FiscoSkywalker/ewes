@@ -113,6 +113,14 @@ services:
       - ./ops/deploy/nginx/proxy.conf:/etc/nginx/snippets/proxy.conf:ro
       - /srv/ewes/certbot/conf:/etc/letsencrypt:ro
       - /srv/ewes/certbot/www:/var/www/certbot:ro
+      # Sites voisins hébergés sur le même VPS (ex. Planning Events) : leurs virtual hosts
+      # vivent hors du dépôt, dans /srv/edge/nginx, et sont inclus par ewes.conf.template.
+      - /srv/edge/nginx:/etc/nginx/sites-extra:ro
+    # `edge` (réseau externe, créé une fois par `docker network create edge`) relie Nginx
+    # aux frontaux des sites voisins ; aucun autre service d'EWES n'y est branché.
+    networks:
+      - default
+      - edge
     # Recharge la configuration toutes les 6 h pour prendre le certificat renouvelé.
     # Le script d'entrée de l'image (modèles + envsubst) n'agit que si la commande
     # commence par `nginx` : on l'appelle donc explicitement.
@@ -164,3 +172,8 @@ services:
 
 volumes:
   ewes_postgres_data:
+
+networks:
+  edge:
+    external: true
+    name: edge

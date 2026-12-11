@@ -98,3 +98,10 @@ server {
         proxy_pass $web_upstream;
     }
 }
+
+# Virtual hosts des sites voisins (/srv/edge/nginx sur le VPS, hors dépôt). Inclus en
+# dernier : ils ne changent pas le serveur par défaut des ports 80/443 (en 443, le premier
+# serveur ci-dessus).
+# Un dossier vide n'est pas une erreur. Un fichier invalide empêcherait en revanche Nginx
+# de démarrer : toujours `nginx -t` avant `nginx -s reload`.
+include /etc/nginx/sites-extra/*.conf;
